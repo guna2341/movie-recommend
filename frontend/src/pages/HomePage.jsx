@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import { Star, TrendingUp, Clock, Sparkles, Brain, Filter, X, Calendar } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Star, TrendingUp, Clock, Sparkles, Brain, Filter, X, Calendar, FileQuestion, Bot } from 'lucide-react'
+import { useNavigate, Link } from 'react-router-dom'
 import Container from '../components/layout/Container'
 import Hero from '../components/layout/Hero'
 import Section from '../components/layout/Section'
@@ -77,7 +77,7 @@ const HomePage = () => {
               onClick={() => (user ? setIsQuizOpen(true) : navigate('/login'))}
               className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white p-6 rounded-xl transition-all transform hover:scale-105 flex items-center justify-center space-x-3"
             >
-              <Sparkles className="w-6 h-6" />
+              <Brain className="w-6 h-6" />
               <div className="text-left">
                 <div className="font-bold text-lg">Get Personalized</div>
                 <div className="text-sm opacity-90">Take the quiz</div>
@@ -85,13 +85,13 @@ const HomePage = () => {
             </button>
 
             <button
-              onClick={() => navigate('/discover')}
+              onClick={() => navigate('/ai-recommendations')}
               className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white p-6 rounded-xl transition-all transform hover:scale-105 flex items-center justify-center space-x-3"
             >
-              <Filter className="w-6 h-6" />
+              <Sparkles className="w-6 h-6" />
               <div className="text-left">
-                <div className="font-bold text-lg">Browse Movies</div>
-                <div className="text-sm opacity-90">Filter & discover</div>
+                <div className="font-bold text-lg">AI Recommendations</div>
+                <div className="text-sm opacity-90">Get custom suggestions</div>
               </div>
             </button>
 
@@ -228,7 +228,15 @@ const HomePage = () => {
       </div>
 
       {/* Floating Action Buttons */}
-      <div className="fixed bottom-6 right-6 flex flex-col space-y-4 z-40">
+      <div className="fixed bottom-8 right-4 z-50 flex flex-col items-end space-y-4">
+        <div className="group relative">
+          <Link to="/ai-recommendations" className="bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors duration-300 flex items-center justify-center">
+            <Sparkles className="w-6 h-6" />
+          </Link>
+          <div className="absolute right-full mr-2 top-1/2 -translate-y-1/2 bg-gray-800 text-white text-sm px-3 py-1 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            AI Recommendations
+          </div>
+        </div>
 
         {user && (
           <button

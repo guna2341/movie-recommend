@@ -23,7 +23,7 @@ const Header = () => {
     { path: '/trending', label: 'Trending', icon: '🔥' },
     { path: '/discover', label: 'Discover', icon: '🔍' },
     { path: '/recommendations', label: 'For You', icon: '🎯' },
-    { path: '/ai-recommendations', label: 'AI Chat', icon: '🤖' },
+    { path: '/ai-recommendations', label: 'AI recommendations', icon: '🤖' },
     { path: '/watchlist', label: 'Watchlist', icon: '📋' }
   ]
 

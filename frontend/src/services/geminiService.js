@@ -4,7 +4,7 @@ class GeminiService {
   constructor() {
     const apiKey = import.meta.env.VITE_GEMINI_API_KEY || ''
     if (!apiKey) {
-      console.warn('⚠️ VITE_GEMINI_API_KEY is not set. AI chat will not work.')
+      console.warn('⚠️ VITE_GEMINI_API_KEY is not set. AI recommendations will not work.')
       this.model = null
       return
     }
@@ -66,7 +66,7 @@ class GeminiService {
     if (!this.isAvailable()) {
       return {
         recommendations: [],
-        response: "⚠️ AI chat is not configured. Please add a valid VITE_GEMINI_API_KEY to frontend/.env and restart the dev server. Get a free key at https://aistudio.google.com/app/apikey"
+        response: "⚠️ AI feature is not configured. Please add a valid VITE_GEMINI_API_KEY to frontend/.env and restart the dev server."
       }
     }
     try {
@@ -123,32 +123,15 @@ class GeminiService {
       }
     } catch (error) {
       console.error('Error generating recommendations:', error)
-      console.error('Error details:', error.message)
-      console.error('Error stack:', error.stack)
-      
-      // Return a more specific error message based on the error type
-      if (error.message.includes('API_KEY')) {
-        return {
-          recommendations: [],
-          response: "API key issue detected. Please check the Gemini API key configuration."
-        }
-      }
-      
-      if (error.message.includes('quota') || error.message.includes('limit')) {
-        return {
-          recommendations: [],
-          response: "API quota exceeded. Please try again later."
-        }
-      }
-      
       return {
         recommendations: [],
-        response: `I'm having trouble connecting to the AI service. Error: ${error.message}. Please try again or check your internet connection.`
+        response: `I'm having trouble connecting to the AI service. Please try again or check your internet connection.`
       }
     }
   }
 
   async analyzeStoryForMovies(storyDescription) {
+    if (!this.isAvailable()) return { recommendations: [], analysis: "AI not configured" }
     try {
       const prompt = `
         Analyze this story description and suggest movies that have similar themes, narrative structure, or emotional tone:
@@ -172,9 +155,7 @@ class GeminiService {
       `
 
       const result = await this.model.generateContent(prompt)
-      const response = await result.response
-      const text = response.text()
-      
+      const text = await result.response.text()
       const parsed = this.extractJson(text)
       if (parsed) return parsed
       
@@ -184,23 +165,15 @@ class GeminiService {
       }
     } catch (error) {
       console.error('Error analyzing story:', error)
-      return {
-        recommendations: [],
-        analysis: "I couldn't analyze that right now. Could you share the key themes, mood, or similar movies you like?"
-      }
+      return { recommendations: [], analysis: "Error connecting to AI service" }
     }
   }
 
   async getMoviesFromSong(songName) {
+    if (!this.isAvailable()) return { recommendations: [], response: "AI not configured" }
     try {
       const prompt = `
         Based on the song "${songName}", suggest movies that have similar themes, mood, or atmosphere.
-        
-        Consider:
-        - The song's genre and emotional tone
-        - Common themes in movies that use similar music
-        - Movies that might have featured this song or similar music
-        - Movies that capture the same feeling or atmosphere
         
         Provide 3-5 movie recommendations in JSON format:
         {
@@ -218,22 +191,14 @@ class GeminiService {
       `
 
       const result = await this.model.generateContent(prompt)
-      const response = await result.response
-      const text = response.text()
-      
+      const text = await result.response.text()
       const parsed = this.extractJson(text)
       if (parsed) return parsed
       
-      return {
-        recommendations: [],
-        response: "I'd love to suggest movies based on that song!"
-      }
+      return { recommendations: [], response: "I'd love to suggest movies based on that song!" }
     } catch (error) {
       console.error('Error getting movies from song:', error)
-      return {
-        recommendations: [],
-        response: "I couldn't connect the song right now. Tell me its mood or themes (e.g., energetic, nostalgic), and I'll suggest movies that match."
-      }
+      return { recommendations: [], response: "Error connecting to AI service" }
     }
   }
 }
