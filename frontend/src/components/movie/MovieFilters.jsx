@@ -146,7 +146,6 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
       setLanguages(commonLanguages)
     }
 
-    loadGenres()
     loadLanguages()
   }, [])
 
@@ -240,7 +239,7 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
             >
               <option value="">All Genres</option>
               {genres.map((genre) => (
-                <option key={genre.id} value={genre.id}>
+                <option key={genre.id || genre.name} value={genre.name}>
                   {genre.name}
                 </option>
               ))}
@@ -345,7 +344,7 @@ const MovieFilters = ({ onFiltersChange, initialFilters = {} }) => {
               <div className="flex flex-wrap gap-2">
                 {filters.genre && (
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                    Genre: {genres.find(g => g.id === filters.genre)?.name || filters.genre}
+                    Genre: {filters.genre}
                     <button
                       onClick={() => handleFilterChange('genre', '')}
                       className="ml-2 text-blue-600 hover:text-blue-800"

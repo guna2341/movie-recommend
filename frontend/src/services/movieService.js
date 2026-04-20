@@ -109,10 +109,35 @@ class MovieService {
     ]
   }
 
-  // Get filtered movies (uses search as base for OMDB)
+  // Get filtered movies — search OMDB by genre name, then filter client-side
   async getFilteredMovies(filters = {}, page = 1) {
-    const query = filters.genre || filters.language || 'movie'
-    return this.searchMovies(query, page)
+    // Determine search query — genre name works best with OMDB
+    const query = filters.genre || filters.language || 'drama'
+    let result = await this.searchMovies(query, page)
+
+    let movies = result.movies || []
+
+    // Client-side rating filter (OMDB search results have 0 rating, skip for those)
+    if (filters.rating && filters.rating !== 'any') {
+      const minRating = { average: 6.0, good: 7.0, high: 8.0 }[filters.rating]
+      if (minRating) {
+        const rated = movies.filter(m => (m.rating || m.voteAverage || 0) >= minRating)
+        // Only apply if we have rated movies; otherwise keep all (search results lack ratings)
+        if (rated.length > 0) movies = rated
+      }
+    }
+
+    // Client-side sort
+    if (filters.sortBy && filters.sortBy !== 'popularity') {
+      movies = [...movies].sort((a, b) => {
+        if (filters.sortBy === 'rating') return (b.rating || 0) - (a.rating || 0)
+        if (filters.sortBy === 'newest') return (new Date(b.releaseDate || b.year || 0)) - (new Date(a.releaseDate || a.year || 0))
+        if (filters.sortBy === 'oldest') return (new Date(a.releaseDate || a.year || 0)) - (new Date(b.releaseDate || b.year || 0))
+        return 0
+      })
+    }
+
+    return { movies, totalPages: result.totalPages, totalResults: result.totalResults, page }
   }
 
   // Get movie details by IMDb ID

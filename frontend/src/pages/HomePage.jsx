@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Star, TrendingUp, Clock, Sparkles, MessageCircle, Brain, Filter, X, Calendar } from 'lucide-react'
+import { Star, TrendingUp, Clock, Sparkles, Brain, Filter, X, Calendar } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Container from '../components/layout/Container'
 import Hero from '../components/layout/Hero'
@@ -8,7 +8,6 @@ import SearchBar from '../components/common/SearchBar'
 import GenreFilter from '../components/movie/GenreFilter'
 import MovieGrid from '../components/movie/MovieGrid'
 import MovieModal from '../components/movie/MovieModal'
-import ChatBot from '../components/chatbot/ChatBot'
 import PersonalityQuiz from '../components/recommendations/PersonalityQuiz'
 import ErrorMessage from '../components/common/ErrorMessage'
 import { useApp } from '../context/AppContext'
@@ -23,7 +22,6 @@ const HomePage = () => {
   const { user } = useApp()
   const [selectedMovie, setSelectedMovie] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isChatbotOpen, setIsChatbotOpen] = useState(false)
   const [isQuizOpen, setIsQuizOpen] = useState(false)
   const [selectedGenre, setSelectedGenre] = useState('')
   const [showFilters, setShowFilters] = useState(false)
@@ -87,13 +85,13 @@ const HomePage = () => {
             </button>
 
             <button
-              onClick={() => setIsChatbotOpen(true)}
+              onClick={() => navigate('/discover')}
               className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white p-6 rounded-xl transition-all transform hover:scale-105 flex items-center justify-center space-x-3"
             >
-              <MessageCircle className="w-6 h-6" />
+              <Filter className="w-6 h-6" />
               <div className="text-left">
-                <div className="font-bold text-lg">Ask Assistant</div>
-                <div className="text-sm opacity-90">Get movie help</div>
+                <div className="font-bold text-lg">Browse Movies</div>
+                <div className="text-sm opacity-90">Filter & discover</div>
               </div>
             </button>
 
@@ -231,12 +229,6 @@ const HomePage = () => {
 
       {/* Floating Action Buttons */}
       <div className="fixed bottom-6 right-6 flex flex-col space-y-4 z-40">
-        <button
-          onClick={() => setIsChatbotOpen(!isChatbotOpen)}
-          className="bg-gradient-to-r from-blue-500 to-cyan-600 text-white p-4 rounded-full shadow-2xl transition-all transform hover:scale-110"
-        >
-          <MessageCircle className="w-6 h-6" />
-        </button>
 
         {user && (
           <button
@@ -267,7 +259,7 @@ const HomePage = () => {
 
       <PersonalityQuiz isOpen={isQuizOpen} onClose={() => setIsQuizOpen(false)} />
 
-      <ChatBot isOpen={isChatbotOpen} onClose={() => setIsChatbotOpen(false)} />
+
     </div>
   )
 }

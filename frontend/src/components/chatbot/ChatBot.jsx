@@ -37,10 +37,7 @@ const ChatBot = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (isOpen) {
-      // Test API connection when chat opens
       geminiService.testConnection()
-      // List available models to see what's available
-      geminiService.listAvailableModels()
     }
   }, [isOpen])
 

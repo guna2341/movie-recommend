@@ -2,73 +2,29 @@ import { GoogleGenerativeAI } from '@google/generative-ai'
 
 class GeminiService {
   constructor() {
-    // Get API key from environment variable or use the provided key
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY || 'AIzaSyBLV08Un617dltyugY-OOIuReSsfGckWuE'
-    console.log('Initializing Gemini service with API key:', apiKey.substring(0, 10) + '...')
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY || ''
+    if (!apiKey) {
+      console.warn('⚠️ VITE_GEMINI_API_KEY is not set. AI chat will not work.')
+      this.model = null
+      return
+    }
     this.genAI = new GoogleGenerativeAI(apiKey)
-    // We'll set the model after discovering what's available
-    this.model = null
+    // gemini-1.5-flash is the fastest free-tier model
+    this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    console.log('✅ Gemini service initialized with gemini-1.5-flash')
   }
 
-  async listAvailableModels() {
-    try {
-      console.log('Attempting to find a working model...')
-      
-      // Try common model names directly since listModels() is not available
-      const modelNames = [
-        'gemini-2.0-flash-exp',
-        'gemini-1.5-pro',
-        'gemini-1.0-pro',
-        'gemini-pro',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro-001'
-      ]
-      
-      console.log('Trying model names:', modelNames)
-      
-      for (const modelName of modelNames) {
-        try {
-          console.log(`Trying model: ${modelName}`)
-          const model = this.genAI.getGenerativeModel({ model: modelName })
-          
-          // Test if it works with a simple request
-          const testResult = await model.generateContent('Hello')
-          const response = await testResult.response
-          const text = response.text()
-          
-          console.log(`✅ Model ${modelName} works! Response: ${text}`)
-          this.model = model
-          return modelName
-          
-        } catch (modelError) {
-          console.log(`❌ Model ${modelName} failed:`, modelError.message)
-        }
-      }
-      
-      console.log('No working models found')
-      return null
-      
-    } catch (error) {
-      console.error('Error in listAvailableModels:', error)
-      return null
-    }
+  isAvailable() {
+    return Boolean(this.model)
   }
 
   async testConnection() {
+    if (!this.isAvailable()) return false
     try {
-      console.log('Testing Gemini API connection...')
-      
-      // First, find a working model
-      const workingModelName = await this.listAvailableModels()
-      
-      if (!workingModelName || !this.model) {
-        console.error('No working model found')
-        return false
-      }
-      
-      console.log(`✅ Connection successful with model: ${workingModelName}`)
+      const result = await this.model.generateContent('Hello')
+      const text = await result.response.text()
+      console.log('✅ Gemini connection OK:', text.slice(0, 30))
       return true
-      
     } catch (error) {
       console.error('Gemini API test failed:', error)
       return false
@@ -107,24 +63,13 @@ class GeminiService {
   }
 
   async generateMovieRecommendations(userInput) {
-    try {
-      console.log('Generating recommendations for:', userInput)
-      console.log('API Key available:', !!import.meta.env.VITE_GEMINI_API_KEY)
-      
-      // Ensure we have a working model
-      if (!this.model) {
-        console.log('No model set, trying to find a working model...')
-        const workingModelName = await this.listAvailableModels()
-        if (!workingModelName || !this.model) {
-          // Try direct model initialization as last resort
-          console.log('Trying direct model initialization...')
-          this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' })
-          if (!this.model) {
-            throw new Error('No working model found')
-          }
-        }
+    if (!this.isAvailable()) {
+      return {
+        recommendations: [],
+        response: "⚠️ AI chat is not configured. Please add a valid VITE_GEMINI_API_KEY to frontend/.env and restart the dev server. Get a free key at https://aistudio.google.com/app/apikey"
       }
-      
+    }
+    try {
       const prompt = `
         You are a movie recommendation AI assistant. Based on the user's input, suggest 3-5 movies that match their request.
         
